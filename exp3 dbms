@@ -1,0 +1,561 @@
+CREATE TABLE DEPARTMENT (DEP_NO NUMBER(38) PRIMARY KEY NOT NULL,DEP_NAME VARCHAR2(15) NOT NULL,LOC VARCHAR2(15) NOT NULL,MGR NUMBER(38) NOT NULL,EXP_BDG NUMBER(38) NOT NULL,REV_BDG NUMBER(38) NOT NULL );
+
+CREATE TABLE DEPENDENT (PID NUMBER(38) NOT NULL, FNAME VARCHAR2(15) NOT NULL, LNAME VARCHAR2(15) NOT NULL,PLACE VARCHAR2(15) NOT NULL,EMPNO NUMBER(38) NOT NULL);
+
+CREATE TABLE EMPLOYEE(EMPNO NUMBER(38) NOT NULL PRIMARY KEY,NAME VARCHAR2(15) NOT NULL,JOB VARCHAR2(15) NOT NULL,SALARY NUMBER(38) NOT NULL,COMM VARCHAR2(15),DEP_NO NUMBER(38) ,SEX VARCHAR2(6) );
+
+
+alter table EMPLOYEE add constraint f_CONS foreign key(DEP_NO) references DEPARTMENT(DEP_NO);
+
+
+alter table DEPENDENT add constraint F_EMP foreign key(EMPNO) references EMPLOYEE(EMPNO);
+
+INSERT ALL 
+INTO DEPARTMENT VALUES(60,'SHIPPING','TRIVANDRUM',215,90000,0)
+INTO DEPARTMENT VALUES(10,'ACCOUNTING','COCHIN',200,100000,0)
+INTO DEPARTMENT VALUES(30,'RESEARCH','COCHIN',105,125000,0)
+INTO DEPARTMENT VALUES(40,'SALES','TRICHUR',109,280000,8000)
+INTO DEPARTMENT VALUES(50,'MANUFACTURING','KOTTAYAM',210,130000,0)
+SELECT * FROM DUAL;
+
+INSERT ALL 
+INTO EMPLOYEE VALUES(100,'WILSON','CLRK',17000,NULL,10,'M')
+INTO EMPLOYEE VALUES(101,'SMITHA','SLSM',25000,1300,40,'F')
+INTO EMPLOYEE VALUES(103,'ROY','ANLST',35000,NULL,30,'M')
+INTO EMPLOYEE VALUES(105,'WATSON','MNGR',45000,0,30,'M')
+INTO EMPLOYEE VALUES(109,'ALAN','MNGR',30000,8000,40,'M')
+INTO EMPLOYEE VALUES(110,'TINA','CLRK',18000,NULL,50,'F')
+INTO EMPLOYEE VALUES(200,'KARTHIKA','MNGR',29000,NULL,10,'F')
+INTO EMPLOYEE VALUES(210,'RITA','MNGR',36500,NULL,50,'F')
+INTO EMPLOYEE VALUES(213,'MANACY','CLRK',16250,NULL,10,'F')
+INTO EMPLOYEE VALUES(214,'SIMPSON','DRUR',8250,NULL,60,'M')
+INTO EMPLOYEE VALUES(215,'DEEPA','ANLST',27000,NULL,60,'F')
+INTO EMPLOYEE VALUES(220,'SOOSAN','SLSM',28500,5300,60,'F')
+SELECT * FROM dual;
+
+
+
+INSERT ALL 
+INTO DEPENDENT VALUES(1010,'ANU','JOSE','TRIVANDRUM',214)
+INTO DEPENDENT VALUES(1020,'NEENU','THOMAS','KOLLAM',200)
+INTO DEPENDENT VALUES(1022,'ANAMIKA','THAMPI','KOLLAM',200)
+INTO DEPENDENT VALUES(1031,'SWETHA','DAS','KOTTAYAM',109)
+SELECT* FROM DUAL;
+
+
+1. Return details of all managers from employee table sorted alphabetically by name.
+
+ SELECT *FROM EMPLOYEE WHERE JOB='MNGR' ORDER BY NAME ASC;
+
+     EMPNO NAME 	   JOB		       SALARY COMM		  DEP_NO SEX
+---------- --------------- --------------- ---------- --------------- ---------- ------
+       109 ALAN 	   MNGR 		30000 8000		      40 M
+       200 KARTHIKA	   MNGR 		29000			      10 F
+       210 RITA 	   MNGR 		36500			      50 F
+       105 WATSON	   MNGR 		45000 0 		      30 M
+
+
+2. Return details of all employees in department 40 ordered by EMPNO.
+
+SELECT * FROM EMPLOYEE WHERE DEP_NO=40 ORDER BY EMPNO ;
+
+EMPNO NAME 	   JOB		       SALARY COMM		  DEP_NO SEX
+---------- --------------- --------------- ---------- --------------- ---------- ------
+       101 SMITHA	   SLSM 		25000 1300		      40 F
+       109 ALAN 	   MNGR 		30000 8000		      40 M
+
+
+
+3. Return information about all female employee ordered by NAME.
+
+SELECT * FROM EMPLOYEE WHERE SEX='F' ORDER BY NAME;
+
+SELECT * FROM EMPLOYEE WHERE SEX='F' ORDER BY NAME;
+
+     EMPNO NAME 	   JOB		       SALARY COMM		  DEP_NO SEX
+---------- --------------- --------------- ---------- --------------- ---------- ------
+       215 DEEPA	   ANLST		27000			      60 F
+       200 KARTHIKA	   MNGR 		29000			      10 F
+       213 MANACY	   CLRK 		16250			      10 F
+       210 RITA 	   MNGR 		36500			      50 F
+       101 SMITHA	   SLSM 		25000 1300		      40 F
+       220 SOOSAN	   SLSM 		28500 5300		      60 F
+       110 TINA 	   CLRK 		18000			      50 F
+
+7 rows selected.
+
+4. Find Minimum, Maximum and Average salary of employees in each department.
+
+SELECT DEP_NO, MIN(SALARY) AS MIN_SAL,MAX(SALARY) AS MAX_SAL,AVG(SALARY) AS AVG FROM EMPLOYEE GROUP BY DEP_NO;
+
+
+    DEP_NO    MIN_SAL	 MAX_SAL	AVG
+---------- ---------- ---------- ----------
+	30	35000	   45000      40000
+	40	25000	   30000      27500
+	50	18000	   36500      27250
+	10	16250	   29000      20750
+	60	 8250	   28500      21250
+
+5. Find Maximum and Minimum commission paid(COMM),total commission paid and
+count of employees who were paid with commission.
+
+SELECT MAX(COMM) AS MAX_COMM,MIN(COMM) AS MIN_COMM,SUM(COMM) AS TOTAL,COUNT(EMPNO) FROM EMPLOYEE WHERE COMM IS NOT NULL;
+
+MAX_COMM	MIN_COMM	     TOTAL COUNT(EMPNO)
+--------------- --------------- ---------- ------------
+8000		0		     14600	      4
+
+
+6. Number of employees listed in each job.
+
+SELECT JOB,COUNT(*) FROM EMPLOYEE GROUP BY JOB;
+
+JOB		  COUNT(*)
+--------------- ----------
+MNGR			 4
+SLSM			 2
+CLRK			 3
+ANLST			 2
+DRUR			 1
+
+7. Total salary paid to each job in the category.
+
+SELECT JOB,SUM(SALARY) AS TOTAL_SAL FROM EMPLOYEE GROUP BY JOB; 
+
+JOB		 TOTAL_SAL
+--------------- ----------
+MNGR		    140500
+SLSM		     53500
+CLRK		     51250
+ANLST		     62000
+DRUR		      8250
+
+
+8. Return all DEPT_ÑOs in employee table(Ensure that each DEPT_NO appears only once).
+
+SELECT DISTINCT DEP_NO FROM EMPLOYEE;
+
+
+    DEP_NO
+----------
+	30
+	40
+	50
+	10
+	60
+
+
+9. Return EMPNO,NAME and SALARY of females in department 10.
+
+SELECT EMPNO,NAME,SALARY FROM EMPLOYEE WHERE SEX='F' AND DEP_NO=10;
+
+ EMPNO NAME 	       SALARY
+---------- --------------- ----------
+       200 KARTHIKA		29000
+       213 MANACY		16250
+
+
+10. Return EMPNO, NAME and SALARY of all male managers ordered by NAME.
+
+SELECT EMPNO,NAME,SALARY FROM EMPLOYEE WHERE SEX='M' AND JOB='MNGR' ORDER BY NAME;
+
+     EMPNO NAME 	       SALARY
+---------- --------------- ----------
+       109 ALAN 		30000
+       105 WATSON		45000
+11. Return NAME and JOB of all female sales man and managers.
+
+SELECT NAME,JOB FROM EMPLOYEE WHERE SEX='F' AND JOB IN ('SLSM','MNGR');
+
+NAME		JOB
+--------------- ---------------
+SMITHA		SLSM
+KARTHIKA	MNGR
+RITA		MNGR
+SOOSAN		SLSM
+
+
+12. Display EMPNO and NAME of employees in employee table who are a either manager or
+a clerk in department 50.
+
+SELECT EMPNO,NAME FROM EMPLOYEE WHERE DEP_NO=50 AND JOB IN('MNGR','CLRK');
+
+EMPNO NAME
+---------- ---------------
+       110 TINA
+       210 RITA
+
+13. List the name of employee who are neither a clerk nor a salesman.
+
+SELECT NAME FROM EMPLOYEE WHERE JOB NOT IN('CLRK','SLSM');
+
+
+NAME
+---------------
+ROY
+WATSON
+ALAN
+KARTHIKA
+RITA
+SIMPSON
+DEEPA
+
+
+14. Return details of all clerks working in departments other than department 10.
+
+SELECT * FROM EMPLOYEE WHERE JOB='CLRK' and DEP_NO <>10;
+
+ EMPNO NAME 	   JOB		       SALARY COMM		  DEP_NO SEX
+---------- --------------- --------------- ---------- --------------- ---------- ------
+       110 TINA 	   CLRK 		18000			      50 F
+
+
+15. Find names of employees containing letters U and E.
+
+SELECT*FROM EMPLOYEE WHERE NAME LIKE '%U%E%';
+
+no rows selected 
+
+16. List all employee who earned commission.
+
+SELECT *FROM EMPLOYEE WHERE COMM <>0;
+
+     EMPNO NAME 	   JOB		       SALARY COMM		  DEP_NO SEX
+---------- --------------- --------------- ---------- --------------- ---------- ------
+       101 SMITHA	   SLSM 		25000 1300		      40 F
+       109 ALAN 	   MNGR 		30000 8000		      40 M
+       220 SOOSAN	   SLSM 		28500 5300		      60 F
+
+
+17. Find EMPNO ,NAME and JOB of all females who are not managers.
+
+SELECT EMPNO,NAME,JOB FROM EMPLOYEE WHERE SEX='F' AND JOB <> 'MNGR';
+
+ EMPNO NAME 	   JOB
+---------- --------------- ---------------
+       101 SMITHA	   SLSM
+       110 TINA 	   CLRK
+       213 MANACY	   CLRK
+       215 DEEPA	   ANLST
+       220 SOOSAN	   SLSM
+
+
+18.Find EMPNO,NAME and SALARY of all employees who earn more than 10000 but less
+than 40000.
+
+SELECT EMPNO,NAME,SALARY FROM EMPLOYEE WHERE SALARY>10000 AND SALARY <40000;
+
+ EMPNO NAME 	       SALARY
+---------- --------------- ----------
+       100 WILSON		17000
+       101 SMITHA		25000
+       103 ROY			35000
+       109 ALAN 		30000
+       110 TINA 		18000
+       200 KARTHIKA		29000
+       210 RITA 		36500
+       213 MANACY		16250
+       215 DEEPA		27000
+       220 SOOSAN		28500
+
+10 rows selected.
+
+19.Use IN operator to find NAME and EMPNO of EMPLOYEE who are analyst or manager
+ordered by NAME.
+
+SELECT NAME, EMPNO FROM EMPLOYEE WHERE JOB IN ('MNGR','ANLST') ORDER BY NAME;
+
+NAME		     EMPNO
+--------------- ----------
+ALAN		       109
+DEEPA		       215
+KARTHIKA	       200
+RITA		       210
+ROY		       103
+WATSON		       105
+
+6 rows selected.
+
+
+20.Find the employee number, name and salary who been paid commission and whose salary
+is greater than 30000 .
+
+SELECT EMPNO,NAME,SALARY FROM EMPLOYEE WHERE COMM IS NOT NULL AND SALARY >30000;
+
+  EMPNO NAME 	       SALARY
+---------- --------------- ----------
+       105 WATSON		45000
+
+
+
+21.Find DEP-NO ,DEP-NAME, SALARY, JOB, SEX ordered by EMPNO within
+department
+SELECT DEPARTMENT.DEP_NO ,DEPARTMENT.DEP_NAME, EMPLOYEE.SALARY, EMPLOYEE.JOB, EMPLOYEE.SEX FROM EMPLOYEE ,DEPARTMENT WHERE EMPLOYEE.DEP_NO =DEPARTMENT.DEP_NO ORDER BY EMPNO;
+
+ DEP_NO DEP_NAME	       SALARY JOB	      SEX
+---------- --------------- ---------- --------------- ------
+	10 ACCOUNTING		17000 CLRK	      M
+	40 SALES		25000 SLSM	      F
+	30 RESEARCH		35000 ANLST	      M
+	30 RESEARCH		45000 MNGR	      M
+	40 SALES		30000 MNGR	      M
+	50 MANUFACTURING	18000 CLRK	      F
+	10 ACCOUNTING		29000 MNGR	      F
+	50 MANUFACTURING	36500 MNGR	      F
+	10 ACCOUNTING		16250 CLRK	      F
+	60 SHIPPING		 8250 DRUR	      M
+	60 SHIPPING		27000 ANLST	      F
+	60 SHIPPING		28500 SLSM	      F
+
+
+22.Display the name of employee and dependant name if dependant is staying in the same
+location where employee is working .
+
+SELECT EMPLOYEE.NAME, DEPENDENT.FNAME,DEPENDENT.LNAME
+FROM EMPLOYEE
+JOIN DEPENDENT ON EMPLOYEE.EMPNO = DEPENDENT.EMPNO
+JOIN DEPARTMENT ON EMPLOYEE.DEP_NO = DEPARTMENT.DEP_NO
+WHERE DEPARTMENT.LOC = DEPENDENT.PLACE;
+
+
+NAME		FNAME		LNAME
+--------------- --------------- ---------------
+SIMPSON 	ANU		JOSE
+
+
+23.Find company location of employee named Watson.
+
+SELECT DEPARTMENT.LOC FROM EMPLOYEE,DEPARTMENT WHERE EMPLOYEE.DEP_NO=DEPARTMENT.DEP_NO AND EMPLOYEE.NAME='WATSON';
+
+LOC
+---------------
+COCHIN
+
+ 
+24.Find name, EMPNO,DEP-NAME for all employee who work in ‘Trichur’ and order by
+EMPNO in descending order
+
+SELECT EMPLOYEE.NAME,EMPLOYEE.EMPNO,DEPARTMENT.DEP_NAME FROM EMPLOYEE,DEPARTMENT WHERE DEPARTMENT.LOC='TRICHUR' ORDER BY EMPNO DESC;
+
+NAME		     EMPNO DEP_NAME
+--------------- ---------- ---------------
+SOOSAN		       220 SALES
+DEEPA		       215 SALES
+SIMPSON 	       214 SALES
+MANACY		       213 SALES
+RITA		       210 SALES
+KARTHIKA	       200 SALES
+TINA		       110 SALES
+ALAN		       109 SALES
+WATSON		       105 SALES
+ROY		       103 SALES
+SMITHA		       101 SALES
+WILSON		       100 SALES
+
+12 rows selected.
+
+25.Retrieve NAME and SALARY of all employee who earned more than average salary.
+
+SELECT NAME,SALARY FROM EMPLOYEE WHERE SALARY>(SELECT AVG(SALARY) FROM EMPLOYEE);
+
+NAME		    SALARY
+--------------- ----------
+ROY		     35000
+WATSON		     45000
+ALAN		     30000
+KARTHIKA	     29000
+RITA		     36500
+DEEPA		     27000
+SOOSAN		     28500
+
+7 rows selected.
+
+26.Find NAME, JOB, DEP NAME, LOCATION of all female employee order by
+EMPNAME.
+
+SELECT EMPLOYEE.NAME,EMPLOYEE.JOB,DEPARTMENT.DEP_NAME,DEPARTMENT.LOC FROM EMPLOYEE,DEPARTMENT WHERE EMPLOYEE.DEP_NO=DEPARTMENT.DEP_NO AND EMPLOYEE.SEX='F' ORDER BY EMPLOYEE.NAME;
+
+NAME		JOB		DEP_NAME	LOC
+--------------- --------------- --------------- ---------------
+DEEPA		ANLST		SHIPPING	TRIVANDRUM
+KARTHIKA	MNGR		ACCOUNTING	COCHIN
+MANACY		CLRK		ACCOUNTING	COCHIN
+RITA		MNGR		MANUFACTURING	KOTTAYAM
+SMITHA		SLSM		SALES		TRICHUR
+SOOSAN		SLSM		SHIPPING	TRIVANDRUM
+TINA		CLRK		MANUFACTURING	KOTTAYAM
+
+7 rows selected.
+
+
+27.Find the EMPNAME,DEP,NAME of all manager order by department name.
+
+SELECT EMPLOYEE.NAME,DEPARTMENT.DEP_NAME FROM EMPLOYEE,DEPARTMENT WHERE EMPLOYEE.JOB='MNGR' AND EMPLOYEE.DEP_NO = DEPARTMENT.DEP_NO ORDER BY DEPARTMENT.DEP_NAME;
+
+NAME		DEP_NAME
+--------------- ---------------
+KARTHIKA	ACCOUNTING
+RITA		MANUFACTURING
+WATSON		RESEARCH
+ALAN		SALES
+
+
+
+28.Find NAME and DEP-NAME of employee who earns highest salary.
+
+SELECT EMPLOYEE.NAME ,DEPARTMENT.DEP_NAME FROM EMPLOYEE,DEPARTMENT WHERE EMPLOYEE.DEP_NO=DEPARTMENT.DEP_NO AND EMPLOYEE.SALARY=(SELECT MAX(SALARY) FROM EMPLOYEE);
+
+
+NAME		DEP_NAME
+--------------- ---------------
+WATSON		RESEARCH
+
+
+29.Find name, department name, commission of all employee who paid commission order by
+name.
+
+SELECT EMPLOYEE.NAME,DEPARTMENT.DEP_NAME,EMPLOYEE.COMM FROM EMPLOYEE,DEPARTMENT WHERE EMPLOYEE.DEP_NO=DEPARTMENT.DEP_NO AND EMPLOYEE.COMM<>0 ORDER BY EMPLOYEE.NAME;
+
+NAME		DEP_NAME	COMM
+--------------- --------------- ---------------
+ALAN		SALES		8000
+SMITHA		SALES		1300
+SOOSAN		SHIPPING	5300
+
+
+30.Display employee name and department name of all employees working in departments
+that has at least three employees. Order the output in alphabetical order first by department
+name and then by employee name.
+
+SELECT E.NAME, D.DEP_NAME FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEP_NO = D.DEP_NO
+WHERE E.DEP_NO IN (SELECT DEP_NO FROM EMPLOYEE GROUP BY DEP_NO HAVING COUNT(*) >= 3) ORDER BY D.DEP_NAME, E.NAME;
+
+NAME		DEP_NAME
+--------------- ---------------
+KARTHIKA	ACCOUNTING
+MANACY		ACCOUNTING
+WILSON		ACCOUNTING
+DEEPA		SHIPPING
+SIMPSON 	SHIPPING
+SOOSAN		SHIPPING
+
+6 rows selected.
+
+
+31.Find name, department name and commission of all employees who NOT paid
+commission order by name.
+
+SELECT EMPLOYEE.NAME,DEPARTMENT.DEP_NAME ,EMPLOYEE.COMM FROM EMPLOYEE,DEPARTMENT WHERE EMPLOYEE.DEP_NO=DEPARTMENT.DEP_NO AND (EMPLOYEE.COMM IS NULL OR EMPLOYEE.COMM=0 )ORDER BY EMPLOYEE.NAME;
+
+
+NAME		DEP_NAME	COMM
+--------------- --------------- ---------------
+DEEPA		SHIPPING
+KARTHIKA	ACCOUNTING
+MANACY		ACCOUNTING
+RITA		MANUFACTURING
+ROY		RESEARCH
+SIMPSON 	SHIPPING
+TINA		MANUFACTURING
+WATSON		RESEARCH	0
+WILSON		ACCOUNTING
+
+
+
+32.List name and salary of all employee in department number l0 and 30.
+
+SELECT NAME,SALARY FROM EMPLOYEE WHERE DEP_NO IN (10,30);
+
+
+NAME		    SALARY
+--------------- ----------
+WILSON		     17000
+ROY		     35000
+WATSON		     45000
+KARTHIKA	     29000
+MANACY		     16250
+
+33.List jobs of employees in department 30 which are not done in department 40.
+
+SELECT JOB FROM EMPLOYEE WHERE DEP_NO=30 AND JOB NOT IN (
+    SELECT JOB
+    FROM EMPLOYEE
+    WHERE DEP_NO = 40);
+    
+JOB
+---------------
+ANLST
+
+
+34.List out job and salary of employees in department l0 and 40 who draw the same salary
+(result- no record found).
+
+SELECT DISTINCT E1.JOB, E1.SALARY
+FROM EMPLOYEE E1
+JOIN EMPLOYEE E2
+  ON E1.SALARY = E2.SALARY
+WHERE E1.DEP_NO = 10
+  AND E2.DEP_NO = 40;
+  
+
+no rows selected
+
+
+35.Create a view to display EMPNO' NAME ' JOB of employee from employee table who
+works as manager.
+
+CREATE VIEW DISPLAY AS SELECT EMPNO,NAME,JOB FROM EMPLOYEE WHERE JOB='MNGR';
+
+View created.
+
+36.Select EMPNO, NAME,JOB and SALARY of employee who works as clerk and having
+salary greater than 1650.
+
+SELECT EMPNO,NAME,JOB,SALARY FROM EMPLOYEE WHERE JOB='CLRK' AND SALARY >1650;
+
+     EMPNO NAME 	   JOB		       SALARY
+---------- --------------- --------------- ----------
+       100 WILSON	   CLRK 		17000
+       110 TINA 	   CLRK 		18000
+       213 MANACY	   CLRK 		16250
+
+
+
+37.Create an index for column FNAME and LNAME in Dependant table.
+
+CREATE INDEX ID ON DEPENDENT(FNAME,LNAME);
+
+Index created.
+
+38.Delete person with ID=1031 in Dependant table.
+
+DELETE FROM DEPENDENT WHERE PID =1031;
+
+1 row deleted.
+
+39.Return EMPNO,NAME and SALARY of any one of the females in department 10.
+ 
+ SELECT EMPNO,NAME,SALARY FROM EMPLOYEE WHERE SEX='F' AND DEP_NO=10 AND ROWNUM=1 ;
+ 
+     EMPNO NAME 	       SALARY
+---------- --------------- ----------
+       200 KARTHIKA		29000
+
+
+40.Delete the employee Karthika with all her dependants.
+
+
+DELETE FROM DEPENDENT
+WHERE EMPNO =(SELECT EMPNO FROM EMPLOYEE WHERE NAME = 'KARTHIKA');
+2 rows deleted.
+
+
+DELETE FROM EMPLOYEE
+WHERE NAME = 'KARTHIKA';
+1 row deleted.
+
+
+
+
